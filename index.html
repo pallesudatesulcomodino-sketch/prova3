@@ -1,0 +1,410 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="#07131a" />
+  <meta name="description" content="RYB - Rebuild Your Body mobile-first fitness app" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" />
+  <meta name="referrer" content="no-referrer" />
+  <title>RYB - Rebuild Your Body</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app-loader" class="app-loader" aria-live="polite">
+    <div class="loader-brand">RYB</div>
+    <div class="ring-loader" aria-label="Loading"></div>
+    <p>Preparing your training space...</p>
+  </div>
+
+  <div id="app" class="app hidden">
+    <header class="top-bar" id="top-bar">
+      <button id="notification-btn" class="icon-btn" aria-label="Notifications">
+        <span class="icon-dot" id="notification-dot"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6h-1V11a6 6 0 0 0-5-5.91V4a1 1 0 1 0-2 0v1.09A6 6 0 0 0 6 11v5H5a1 1 0 0 0 0 2h14a1 1 0 0 0 0-2Z" />
+        </svg>
+      </button>
+
+      <div class="top-title-wrap">
+        <p class="eyebrow">RYB</p>
+        <h1 id="page-title">Rebuild Your Body</h1>
+      </div>
+
+      <button id="premium-pill" class="premium-pill" aria-label="Premium status">FREE</button>
+    </header>
+
+    <aside id="notification-drawer" class="notification-drawer" aria-hidden="true">
+      <div class="drawer-head">
+        <h2>Notifications</h2>
+        <button id="close-drawer-btn" class="text-btn">Close</button>
+      </div>
+      <div id="notification-list" class="notification-list"></div>
+      <button id="mark-read-btn" class="secondary-btn">Mark all as read</button>
+    </aside>
+    <div id="drawer-overlay" class="drawer-overlay"></div>
+
+    <main id="view-stack" class="view-stack">
+      <section id="auth-page" class="page active gate-page" data-title="Welcome">
+        <div class="auth-shell">
+          <div class="brand-block">
+            <div class="brand-mark">RYB</div>
+            <h2>Rebuild Your Body</h2>
+            <p>Your body, your progress, your game.</p>
+          </div>
+
+          <form id="auth-form" class="card auth-card" method="post" novalidate>
+            <h3>Login / Sign Up</h3>
+            <p>Use your email to continue.</p>
+            <label class="field">
+              <span>Email</span>
+              <input id="email-input" type="email" maxlength="120" required placeholder="you@example.com" autocomplete="email" />
+            </label>
+            <button type="submit" class="primary-btn">Enter App</button>
+            <p class="fine-print">Session is saved automatically on this device.</p>
+          </form>
+        </div>
+      </section>
+
+      <section id="onboarding-page" class="page gate-page" data-title="Onboarding">
+        <div class="card onboarding-card">
+          <div class="wizard-head">
+            <div>
+              <h2>Build your profile</h2>
+              <p>We will personalize your training journey.</p>
+            </div>
+            <p id="wizard-step-label">Step 1/6</p>
+          </div>
+
+          <div class="progress-track">
+            <div id="wizard-progress" class="progress-fill"></div>
+          </div>
+
+          <form id="onboarding-form" method="post" novalidate>
+            <div id="onboarding-steps" class="onboarding-steps"></div>
+            <div class="wizard-actions">
+              <button type="button" id="prev-step-btn" class="secondary-btn">Back</button>
+              <button type="button" id="next-step-btn" class="primary-btn">Next</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="home-page" class="page app-page" data-title="Dashboard">
+        <div class="page-content">
+          <article class="hero-card card">
+            <div>
+              <p class="eyebrow">Welcome back</p>
+              <h2 id="welcome-message">Ready to train?</h2>
+              <p id="home-goal-text">Set your goal in onboarding to unlock your custom plan.</p>
+            </div>
+            <div class="hero-badges">
+              <span id="streak-chip" class="chip">Streak: 0</span>
+              <span id="level-chip" class="chip">Lv. 1</span>
+            </div>
+          </article>
+
+          <article class="card daily-card">
+            <div class="card-head">
+              <h3>Daily workout preview</h3>
+              <button id="go-workout-btn" class="text-btn">Open</button>
+            </div>
+            <div id="daily-preview" class="daily-preview"></div>
+          </article>
+
+          <article class="card xp-card">
+            <div class="card-head">
+              <h3>XP and rank</h3>
+              <button id="go-rank-btn" class="text-btn">Ranks</button>
+            </div>
+            <p id="rank-label" class="rank-label">Beginner I</p>
+            <div class="progress-track large">
+              <div id="xp-progress" class="progress-fill"></div>
+            </div>
+            <p id="xp-detail" class="muted">0 / 120 XP</p>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h3>Weekly momentum</h3>
+              <span id="weekly-level-chip" class="chip">Focus</span>
+            </div>
+            <div id="weekly-stats" class="stats-grid"></div>
+          </article>
+
+          <article class="card quick-actions">
+            <h3>Quick actions</h3>
+            <div class="action-grid">
+              <button id="start-workout-btn" class="action-btn">Start Workout</button>
+              <button id="view-character-btn" class="action-btn">View Character</button>
+              <button id="view-ranks-btn" class="action-btn">View Ranks</button>
+              <button id="view-premium-btn" class="action-btn">Go Premium</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h3>Achievements</h3>
+              <button id="show-all-achievements" class="text-btn">View all</button>
+            </div>
+            <div id="achievement-preview" class="achievement-preview"></div>
+          </article>
+
+          <article id="free-ad-home" class="ad-banner card">
+            <p>Ad space - Fuel your gains with clean nutrition bundles.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="workout-page" class="page app-page" data-title="Workout Plan">
+        <div class="page-content">
+          <article class="card">
+            <div class="card-head">
+              <h3>Current workout plans</h3>
+              <button id="generate-workout-btn" class="text-btn">Generate</button>
+            </div>
+            <p id="workout-note" class="muted"></p>
+            <div id="workout-list" class="workout-list"></div>
+          </article>
+
+          <article class="card">
+            <h3>Manual workout creation</h3>
+            <form id="manual-workout-form" class="stacked-form" method="post" novalidate>
+              <label class="field">
+                <span>Workout title</span>
+                <input id="manual-title" type="text" maxlength="64" placeholder="Upper Body Focus" required />
+              </label>
+              <label class="field">
+                <span>Exercise</span>
+                <input id="manual-exercise" type="text" maxlength="60" placeholder="Push-up" required />
+              </label>
+              <div class="inline-fields">
+                <label class="field">
+                  <span>Sets</span>
+                  <input id="manual-sets" type="number" min="1" max="8" value="3" required />
+                </label>
+                <label class="field">
+                  <span>Reps</span>
+                  <input id="manual-reps" type="number" min="1" max="40" value="10" required />
+                </label>
+                <label class="field">
+                  <span>Rest (sec)</span>
+                  <input id="manual-rest" type="number" min="15" max="300" value="60" required />
+                </label>
+              </div>
+              <button type="submit" class="primary-btn">Add Manual Workout</button>
+            </form>
+          </article>
+
+          <article id="free-ad-workout" class="ad-banner card">
+            <p>Ad space - Unlock meal plans and elite coaching bundles.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="ai-page" class="page app-page" data-title="AI Workout Generator">
+        <div class="page-content">
+          <article class="card premium-highlight">
+            <h3>AI Coach</h3>
+            <p id="ai-status-text">Premium unlocks unlimited smart plans and deeper personalization.</p>
+          </article>
+
+          <article class="card">
+            <form id="ai-generator-form" class="stacked-form" method="post" novalidate>
+              <label class="field">
+                <span>Difficulty</span>
+                <select id="ai-difficulty">
+                  <option value="easy">Easy</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="hard">Hard</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Focus area</span>
+                <select id="ai-focus">
+                  <option value="full-body">Full Body</option>
+                  <option value="upper-body">Upper Body</option>
+                  <option value="lower-body">Lower Body</option>
+                  <option value="conditioning">Conditioning</option>
+                </select>
+              </label>
+
+              <button type="submit" id="ai-generate-btn" class="primary-btn">Generate Smart Workout</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <h3>Generated result</h3>
+            <div id="ai-output" class="ai-output muted">No AI plan generated yet.</div>
+          </article>
+        </div>
+      </section>
+
+      <section id="character-page" class="page app-page" data-title="Character">
+        <div class="page-content">
+          <article class="card">
+            <h3>Your avatar evolution</h3>
+            <div class="character-stage" id="character-stage">
+              <div class="character-aura"></div>
+              <div class="character-model" id="character-model">
+                <div class="head"></div>
+                <div class="torso"></div>
+                <div class="arm left"></div>
+                <div class="arm right"></div>
+                <div class="leg left"></div>
+                <div class="leg right"></div>
+              </div>
+            </div>
+            <p id="character-status" class="muted">Complete workouts to evolve your character.</p>
+          </article>
+
+          <article class="card stats-grid" id="character-metrics"></article>
+        </div>
+      </section>
+
+      <section id="rank-page" class="page app-page" data-title="Rank System">
+        <div class="page-content">
+          <article class="card">
+            <h3>Current rank</h3>
+            <p id="rank-current" class="rank-current">Beginner I</p>
+            <div class="progress-track large">
+              <div id="rank-progress" class="progress-fill"></div>
+            </div>
+            <p id="rank-progress-text" class="muted">0 / 120 XP</p>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h3>Rank ladder (60 levels)</h3>
+              <button id="go-leaderboard-btn" class="text-btn">Leaderboard</button>
+            </div>
+            <div id="rank-ladder" class="rank-ladder"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="leaderboard-page" class="page app-page" data-title="Leaderboard">
+        <div class="page-content">
+          <article class="card">
+            <h3>Global XP board (simulated)</h3>
+            <div id="leaderboard-list" class="leaderboard-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="settings-page" class="page app-page" data-title="Settings">
+        <div class="page-content">
+          <article class="card">
+            <h3>App preferences</h3>
+            <div class="setting-row">
+              <div>
+                <p>Theme</p>
+                <small>Switch between light and dark mode</small>
+              </div>
+              <button id="theme-toggle" class="secondary-btn">Toggle Theme</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <p>Language</p>
+                <small>English / Italiano</small>
+              </div>
+              <select id="language-select" class="compact-select">
+                <option value="en">EN</option>
+                <option value="it">IT</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <p>Sound feedback</p>
+                <small>Subtle action sounds</small>
+              </div>
+              <button id="sound-toggle" class="secondary-btn">Toggle Sound</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <p>In-app notifications</p>
+                <small>Alerts, reminders and achievement notices</small>
+              </div>
+              <button id="notifications-toggle" class="secondary-btn">Toggle Notifications</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Edit profile</h3>
+            <form id="edit-profile-form" class="stacked-form" method="post" novalidate>
+              <label class="field">
+                <span>Name</span>
+                <input id="edit-name" type="text" maxlength="42" required />
+              </label>
+              <div class="inline-fields">
+                <label class="field">
+                  <span>Weight (kg)</span>
+                  <input id="edit-weight" type="number" min="30" max="250" required />
+                </label>
+                <label class="field">
+                  <span>Height (cm)</span>
+                  <input id="edit-height" type="number" min="120" max="230" required />
+                </label>
+              </div>
+              <button type="submit" class="primary-btn">Save profile</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <h3>Data tools</h3>
+            <div class="action-grid single-col">
+              <button id="restart-onboarding-btn" class="secondary-btn">Restart Questions</button>
+              <button id="export-data-btn" class="secondary-btn">Export JSON</button>
+              <label class="secondary-btn file-btn" for="import-data-input">Import JSON</label>
+              <input id="import-data-input" type="file" accept="application/json" hidden />
+              <button id="reset-data-btn" class="danger-btn">Reset all data</button>
+              <button id="logout-btn" class="secondary-btn">Logout</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="premium-page" class="page app-page" data-title="Premium">
+        <div class="page-content">
+          <article class="card premium-hero">
+            <h3>Upgrade to Premium</h3>
+            <p>Remove ads, unlock unlimited AI plans, and access advanced personalization.</p>
+            <div class="premium-features">
+              <span>Unlimited AI workouts</span>
+              <span>No ads</span>
+              <span>Advanced progression logic</span>
+              <span>Detailed plans + recovery tips</span>
+            </div>
+            <button id="premium-upgrade-btn" class="primary-btn">Simulate Payment - Upgrade</button>
+            <button id="premium-cancel-btn" class="text-btn">Switch back to Free</button>
+          </article>
+
+          <article class="card">
+            <h3>Status</h3>
+            <p id="premium-status">You are currently on the free plan.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <nav id="bottom-nav" class="bottom-nav hidden" aria-label="Main navigation">
+      <button class="nav-btn active" data-target="home-page">Home</button>
+      <button class="nav-btn" data-target="workout-page">Workout</button>
+      <button class="nav-btn" data-target="ai-page">AI</button>
+      <button class="nav-btn" data-target="character-page">Character</button>
+      <button class="nav-btn" data-target="rank-page">Ranks</button>
+      <button class="nav-btn" data-target="leaderboard-page">Board</button>
+      <button class="nav-btn" data-target="settings-page">Settings</button>
+      <button class="nav-btn" data-target="premium-page">Premium</button>
+    </nav>
+  </div>
+
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
